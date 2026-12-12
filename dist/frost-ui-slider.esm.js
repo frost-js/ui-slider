@@ -377,7 +377,7 @@ var Slider = class extends BaseComponent {
 			const coordinate = vertical ? y : x;
 			let active = this.#handles.indexOf(target);
 			if (active < 0) {
-				let closestDistance = Infinity;
+				let closestDistance = 1e400;
 				for (const [index, handle] of this.#handles.entries()) {
 					const rect = $.rect(handle, { offset: true });
 					const center = vertical ? rect.top + rect.height / 2 : rect.left + rect.width / 2;
