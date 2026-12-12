@@ -117,7 +117,7 @@ test.describe('Slider forms', () => {
     test.describe('reset', () => {
         test.beforeEach(async ({ page }) => {
             await page.clock.install({ time: 0 });
-            await page.clock.pauseAt(1000);
+            await page.clock.pauseAt(60000);
         });
 
         for (const range of [false, true]) {
@@ -170,7 +170,7 @@ test.describe('Slider forms', () => {
     test.describe('disposal', () => {
         test.beforeEach(async ({ page }) => {
             await page.clock.install({ time: 0 });
-            await page.clock.pauseAt(1000);
+            await page.clock.pauseAt(60000);
         });
 
         test('preserves another instance and consumer reset handlers', async ({ page }) => {
@@ -203,4 +203,48 @@ test.describe('Slider forms', () => {
             await expect(page.getByRole('slider')).toHaveAttribute('aria-valuenow', '9');
         });
     });
+});
+
+test.describe('Slider form ownership', () => {
+    for (const placement of ['inside', 'outside']) {
+        test(`keeps the value and validity in sync ${placement} the owning form`, async ({ page }) => {
+            const instance = await page.evaluateHandle((placement) => {
+                $.setHtml(document.body,
+                    '<form id="owner"><label for="field">Amount</label>' +
+                    '<input id="field" name="amount" required value="3">' +
+                    '<button type="reset">Reset</button></form>',
+                );
+
+                const field = $.findOne('#field');
+                if (placement === 'outside') {
+                    field.setAttribute('form', 'owner');
+                    document.body.append(field);
+                }
+
+                return UI.Slider.init(field);
+            }, placement);
+
+            const readState = () => instance.evaluate((control) => {
+                const form = $.findOne('#owner');
+                return {
+                    value: control.getValue(),
+                    submitted: new FormData(form).get('amount'),
+                    valid: form.checkValidity(),
+                };
+            });
+
+            const initial = { value: 3, submitted: '3', valid: true };
+            expect(await readState()).toEqual(initial);
+
+            const slider = page.getByRole('slider', { name: 'Amount' });
+            await slider.click();
+            await slider.press('End');
+            await slider.press('ArrowLeft');
+            await expect(slider).toHaveAttribute('aria-valuenow', '9');
+
+            await expect.poll(readState).toEqual({ value: 9, submitted: '9', valid: true });
+            await page.getByRole('button', { name: 'Reset' }).click();
+            await expect.poll(readState).toEqual(initial);
+        });
+    }
 });
