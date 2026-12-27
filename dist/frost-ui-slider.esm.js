@@ -154,7 +154,6 @@ var Slider = class extends BaseComponent {
 		disabledOpacity: .5
 	};
 	#active = 0;
-	#ariaHidden;
 	#barHigh = null;
 	#barLow = null;
 	#barSelection = null;
@@ -162,11 +161,9 @@ var Slider = class extends BaseComponent {
 	#defaultValue;
 	#disabledOpacity;
 	#drag = null;
-	#form = null;
 	#handles = [];
 	#handleSize;
 	#handleSizeRatio;
-	#hidden;
 	#highlights = [];
 	#label;
 	#max;
@@ -177,7 +174,6 @@ var Slider = class extends BaseComponent {
 	#sliderSize;
 	#step;
 	#synchronizeHandler = null;
-	#tabIndex;
 	#ticks = [];
 	#tickSize;
 	#tickSnapBounds;
@@ -195,9 +191,6 @@ var Slider = class extends BaseComponent {
 		if (!$._isElement(node) || !$.is(node, "input")) throw new TypeError("Slider must be created on an input element.");
 		super(node, options);
 		try {
-			this.#hidden = $.hasClass(node, this.constructor.classes.hide);
-			this.#tabIndex = $.getAttribute(node, "tabindex");
-			this.#ariaHidden = $.getAttribute(node, "aria-hidden");
 			const labels = $.getProperty(node, "labels") || [];
 			this.#label = [...labels].map((label) => $.getText(label).trim()).join(" ");
 			const defaults = this.constructor.defaults;
@@ -265,17 +258,10 @@ var Slider = class extends BaseComponent {
 		this.#tooltip?.dispose();
 		this.#tooltip = null;
 		$.remove(this.#container);
-		if (this.#hidden) $.addClass(this.node, this.constructor.classes.hide);
-		else $.removeClass(this.node, this.constructor.classes.hide);
-		if (this.#ariaHidden === null) $.removeAttribute(this.node, "aria-hidden");
-		else $.setAttribute(this.node, { "aria-hidden": this.#ariaHidden });
-		if (this.#tabIndex === null) $.removeAttribute(this.node, "tabindex");
-		else $.setAttribute(this.node, { tabindex: this.#tabIndex });
 		this.#barHigh = null;
 		this.#barLow = null;
 		this.#barSelection = null;
 		this.#container = null;
-		this.#form = null;
 		this.#synchronizeHandler = null;
 		this.#handles = [];
 		this.#highlights = [];
@@ -352,8 +338,7 @@ var Slider = class extends BaseComponent {
 			attributes: true,
 			attributeFilter: ["disabled"]
 		});
-		this.#form = $.getProperty(this.node, "form");
-		if (this.#form) this.listen(this.#form, "reset.ui.slider", (event) => {
+		this.listenFormReset((event) => {
 			this.afterFormReset(event, () => this.#synchronizeHandler());
 		});
 		const downHandler = (event) => {
@@ -698,11 +683,7 @@ var Slider = class extends BaseComponent {
 			placement: this.options.tooltipPlacement || (vertical ? "right" : "top"),
 			spacing: this.options.range ? (this.#handleSize - this.#sliderSize) / 2 : 0
 		});
-		$.addClass(this.node, this.constructor.classes.hide);
-		$.setAttribute(this.node, {
-			"tabindex": "-1",
-			"aria-hidden": true
-		});
+		this.hideNativeControl(this.constructor.classes.hide);
 	}
 	/**
 	* Creates a UI progress interval without inherited progress animation or glow.

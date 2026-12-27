@@ -185,7 +185,6 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			disabledOpacity: .5
 		};
 		#active = 0;
-		#ariaHidden;
 		#barHigh = null;
 		#barLow = null;
 		#barSelection = null;
@@ -193,11 +192,9 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		#defaultValue;
 		#disabledOpacity;
 		#drag = null;
-		#form = null;
 		#handles = [];
 		#handleSize;
 		#handleSizeRatio;
-		#hidden;
 		#highlights = [];
 		#label;
 		#max;
@@ -208,7 +205,6 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		#sliderSize;
 		#step;
 		#synchronizeHandler = null;
-		#tabIndex;
 		#ticks = [];
 		#tickSize;
 		#tickSnapBounds;
@@ -226,9 +222,6 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			if (!_fr0st_query.default._isElement(node) || !_fr0st_query.default.is(node, "input")) throw new TypeError("Slider must be created on an input element.");
 			super(node, options);
 			try {
-				this.#hidden = _fr0st_query.default.hasClass(node, this.constructor.classes.hide);
-				this.#tabIndex = _fr0st_query.default.getAttribute(node, "tabindex");
-				this.#ariaHidden = _fr0st_query.default.getAttribute(node, "aria-hidden");
 				const labels = _fr0st_query.default.getProperty(node, "labels") || [];
 				this.#label = [...labels].map((label) => _fr0st_query.default.getText(label).trim()).join(" ");
 				const defaults = this.constructor.defaults;
@@ -296,17 +289,10 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			this.#tooltip?.dispose();
 			this.#tooltip = null;
 			_fr0st_query.default.remove(this.#container);
-			if (this.#hidden) _fr0st_query.default.addClass(this.node, this.constructor.classes.hide);
-			else _fr0st_query.default.removeClass(this.node, this.constructor.classes.hide);
-			if (this.#ariaHidden === null) _fr0st_query.default.removeAttribute(this.node, "aria-hidden");
-			else _fr0st_query.default.setAttribute(this.node, { "aria-hidden": this.#ariaHidden });
-			if (this.#tabIndex === null) _fr0st_query.default.removeAttribute(this.node, "tabindex");
-			else _fr0st_query.default.setAttribute(this.node, { tabindex: this.#tabIndex });
 			this.#barHigh = null;
 			this.#barLow = null;
 			this.#barSelection = null;
 			this.#container = null;
-			this.#form = null;
 			this.#synchronizeHandler = null;
 			this.#handles = [];
 			this.#highlights = [];
@@ -383,8 +369,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 				attributes: true,
 				attributeFilter: ["disabled"]
 			});
-			this.#form = _fr0st_query.default.getProperty(this.node, "form");
-			if (this.#form) this.listen(this.#form, "reset.ui.slider", (event) => {
+			this.listenFormReset((event) => {
 				this.afterFormReset(event, () => this.#synchronizeHandler());
 			});
 			const downHandler = (event) => {
@@ -729,11 +714,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 				placement: this.options.tooltipPlacement || (vertical ? "right" : "top"),
 				spacing: this.options.range ? (this.#handleSize - this.#sliderSize) / 2 : 0
 			});
-			_fr0st_query.default.addClass(this.node, this.constructor.classes.hide);
-			_fr0st_query.default.setAttribute(this.node, {
-				"tabindex": "-1",
-				"aria-hidden": true
-			});
+			this.hideNativeControl(this.constructor.classes.hide);
 		}
 		/**
 		* Creates a UI progress interval without inherited progress animation or glow.
