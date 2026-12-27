@@ -81,7 +81,8 @@ test.describe('Slider forms', () => {
 
         test('serializes a range and excludes a disabled control', async ({ page }) => {
             await page.evaluate(() => UI.Slider.init($.findOne('#slider'), {
-                range: true, rangeSeparator: ':',
+                range: true,
+                rangeSeparator: ':',
             }).setValue(2, 8));
 
             expect(await page.evaluate(() => new FormData($.findOne('#form')).get('amount'))).toBe('2:8');

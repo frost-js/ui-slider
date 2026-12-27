@@ -14,8 +14,12 @@ test.describe('Slider styles', () => {
         for (const orientation of ['horizontal', 'vertical']) {
             test(`applies track and handle dimensions (${orientation})`, async ({ page }) => {
                 await page.evaluate((orientation) => UI.Slider.init($.findOne('#slider'), {
-                    orientation, sliderSize: 12, handleSize: 24, handleSizeRatio: .5,
-                    verticalHeight: 300, tooltip: false,
+                    orientation,
+                    sliderSize: 12,
+                    handleSize: 24,
+                    handleSizeRatio: .5,
+                    verticalHeight: 300,
+                    tooltip: false,
                 }), orientation);
 
                 const vertical = orientation === 'vertical';
@@ -36,9 +40,14 @@ test.describe('Slider styles', () => {
         for (const orientation of ['horizontal', 'vertical']) {
             test(`uses default dimensions for invalid sizes (${orientation})`, async ({ page }) => {
                 await page.evaluate((orientation) => UI.Slider.init($.findOne('#slider'), {
-                    orientation, ticks: [5], tooltip: false,
-                    sliderSize: 0, handleSize: -1, handleSizeRatio: 'invalid',
-                    verticalHeight: Infinity, tickSize: null,
+                    orientation,
+                    ticks: [5],
+                    tooltip: false,
+                    sliderSize: 0,
+                    handleSize: -1,
+                    handleSizeRatio: 'invalid',
+                    verticalHeight: Infinity,
+                    tickSize: null,
                 }), orientation);
 
                 const vertical = orientation === 'vertical';
@@ -73,8 +82,12 @@ test.describe('Slider styles', () => {
                     await page.evaluate(({ orientation, reversed, direction }) => {
                         $.setProperty($.findOne('#host'), 'dir', direction);
                         UI.Slider.init($.findOne('#slider'), {
-                            orientation, reversed, range: true, ticks: [0, 2, 8, 10],
-                            tickLabels: ['Zero', 'Two', 'Eight', 'Ten'], tooltip: false,
+                            orientation,
+                            reversed,
+                            range: true,
+                            ticks: [0, 2, 8, 10],
+                            tickLabels: ['Zero', 'Two', 'Eight', 'Ten'],
+                            tooltip: false,
                             rangeHighlights: [{ start: 2, end: 4, style: 'bg-danger' }],
                         });
                     }, { orientation, reversed, direction });
@@ -141,7 +154,8 @@ test.describe('Slider styles', () => {
         test.describe(`${option} option`, () => {
             test('applies the interval background class', async ({ page }) => {
                 await page.evaluate(({ option, value }) => UI.Slider.init($.findOne('#slider'), {
-                    range: true, [option]: value,
+                    range: true,
+                    [option]: value,
                 }), { option, value });
 
                 await expect(page.locator('.progress.position-relative > .progress-bar').nth(index)).toHaveClass(new RegExp(value));
@@ -152,7 +166,9 @@ test.describe('Slider styles', () => {
     test.describe('rangeHighlights option', () => {
         test('normalizes reversed intervals and clips them to the bounds', async ({ page }) => {
             await page.evaluate(() => UI.Slider.init($.findOne('#slider'), {
-                range: true, ticks: [0, 5, 10], rangeHighlights: [
+                range: true,
+                ticks: [0, 5, 10],
+                rangeHighlights: [
                     { start: 5, end: -2, style: 'bg-danger' },
                     { start: 8, end: 12, style: 'bg-warning' },
                     { start: 'invalid', end: 4, style: 'bg-success' },
@@ -169,7 +185,10 @@ test.describe('Slider styles', () => {
 
         test('takes precedence over selection styling on ticks', async ({ page }) => {
             await page.evaluate(() => UI.Slider.init($.findOne('#slider'), {
-                range: true, ticks: [0, 5, 10], low: 'bg-info', high: 'bg-warning',
+                range: true,
+                ticks: [0, 5, 10],
+                low: 'bg-info',
+                high: 'bg-warning',
                 rangeHighlights: [{ start: 4, end: 6, style: 'bg-danger' }],
             }));
 

@@ -116,7 +116,8 @@ test.describe('Slider accessibility and tooltips', () => {
     test.describe('valueText option', () => {
         test('formats accessible text and tooltip content', async ({ page }) => {
             await page.evaluate(() => UI.Slider.init($.findOne('#slider'), {
-                tooltip: 'always', valueText: (value) => `Value ${value}`,
+                tooltip: 'always',
+                valueText: (value) => `Value ${value}`,
             }).setValue(7));
 
             await expect(page.getByRole('slider')).toHaveAttribute('aria-valuetext', 'Value 7');
@@ -136,7 +137,9 @@ test.describe('Slider accessibility and tooltips', () => {
     test.describe('rangeText option', () => {
         test('formats the range tooltip', async ({ page }) => {
             await page.evaluate(() => UI.Slider.init($.findOne('#slider'), {
-                range: true, tooltip: 'always', rangeText: (start, end) => `${start} to ${end}`,
+                range: true,
+                tooltip: 'always',
+                rangeText: (start, end) => `${start} to ${end}`,
             }).setValue(2, 8));
 
             await expect(page.getByRole('tooltip')).toHaveText('2 to 8');
@@ -145,7 +148,9 @@ test.describe('Slider accessibility and tooltips', () => {
         test('uses the default for a non-function formatter', async ({ page }) => {
             await page.evaluate(() => {
                 UI.Slider.init($.findOne('#slider'), {
-                    range: true, tooltip: 'always', rangeText: null,
+                    range: true,
+                    tooltip: 'always',
+                    rangeText: null,
                 }).setValue(2, 8);
             });
 

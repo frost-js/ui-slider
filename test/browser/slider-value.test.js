@@ -62,7 +62,8 @@ test.describe('Slider values', () => {
 
         test('renders overflowing intervals as a fixed-value slider', async ({ page }) => {
             await page.evaluate(() => UI.Slider.init($.findOne('#slider'), {
-                min: -Number.MAX_VALUE, max: Number.MAX_VALUE,
+                min: -Number.MAX_VALUE,
+                max: Number.MAX_VALUE,
             }));
 
             await expect(page.getByRole('slider')).toHaveCSS('left', '0px');
@@ -217,7 +218,9 @@ test.describe('Slider values', () => {
     test.describe('orientation option', () => {
         test('uses horizontal linear behavior for unrecognized modes', async ({ page }) => {
             await page.evaluate(() => UI.Slider.init($.findOne('#slider'), {
-                orientation: 'invalid', scale: 'invalid', tooltip: false,
+                orientation: 'invalid',
+                scale: 'invalid',
+                tooltip: false,
             }));
 
             await expect(page.getByRole('slider')).toHaveAttribute('aria-orientation', 'horizontal');
@@ -345,7 +348,8 @@ test.describe('Slider values', () => {
     test.describe('tickLabels option', () => {
         test('keeps labels associated with ticks after sorting', async ({ page }) => {
             await page.evaluate(() => UI.Slider.init($.findOne('#slider'), {
-                ticks: [10, 0, 5, 7], tickLabels: ['Ten', 0, 'Five', ''],
+                ticks: [10, 0, 5, 7],
+                tickLabels: ['Ten', 0, 'Five', ''],
             }));
 
             await expect(page.locator('#host small')).toHaveText(['0', 'Five', 'Ten']);
@@ -363,7 +367,10 @@ test.describe('Slider values', () => {
 
         test('restores an off-step committed tick after cancellation', async ({ page }) => {
             await page.evaluate(() => UI.Slider.init($.findOne('#slider'), {
-                ticks: [2.5], tickSnapBounds: .5, step: 1, tooltip: false,
+                ticks: [2.5],
+                tickSnapBounds: .5,
+                step: 1,
+                tooltip: false,
             }));
             await page.locator('[data-ui-value="2.5"]').click();
             await expect(page.locator('#slider')).toHaveValue('2.5');
