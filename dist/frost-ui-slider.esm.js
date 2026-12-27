@@ -477,7 +477,7 @@ var Slider = class extends BaseComponent {
 			event.preventDefault();
 			if (direction) {
 				if (event.ctrlKey || this.options.lockToTicks && this.#ticks.length) {
-					value = (direction > 0 ? this.#ticks : this.#ticks.slice().reverse()).find((tick) => direction * (tick.value - original) > 0)?.value;
+					value = (direction > 0 ? this.#ticks.find((tick) => tick.value > original) : this.#ticks.findLast((tick) => tick.value < original))?.value;
 					snap = value !== void 0;
 					value ??= direction > 0 ? this.#max : this.#min;
 				} else {
@@ -802,7 +802,7 @@ var Slider = class extends BaseComponent {
 	#setValues(values, { commit = true, emit = true, normalized = false } = {}) {
 		this.#values = values.map((value) => normalized ? value : this.#normalizeValue(value)).sort((a, b) => a - b);
 		const start = this.options.range ? this.#values[0] : this.#min;
-		const end = this.#values[this.#values.length - 1];
+		const end = this.#values.at(-1);
 		this.#setBarPosition(this.#barLow, this.#min, start);
 		this.#setBarPosition(this.#barSelection, start, end);
 		this.#setBarPosition(this.#barHigh, end, this.#max);

@@ -587,8 +587,10 @@ export default class Slider extends BaseComponent {
 
             if (direction) {
                 if (event.ctrlKey || (this.options.lockToTicks && this.#ticks.length)) {
-                    const ticks = direction > 0 ? this.#ticks : this.#ticks.slice().reverse();
-                    value = ticks.find((tick) => direction * (tick.value - original) > 0)?.value;
+                    const adjacent = direction > 0 ?
+                        this.#ticks.find((tick) => tick.value > original) :
+                        this.#ticks.findLast((tick) => tick.value < original);
+                    value = adjacent?.value;
                     snap = value !== undefined;
                     value ??= direction > 0 ? this.#max : this.#min;
                 } else {
@@ -1052,7 +1054,7 @@ export default class Slider extends BaseComponent {
             .sort((a, b) => a - b);
 
         const start = this.options.range ? this.#values[0] : this.#min;
-        const end = this.#values[this.#values.length - 1];
+        const end = this.#values.at(-1);
 
         this.#setBarPosition(this.#barLow, this.#min, start);
         this.#setBarPosition(this.#barSelection, start, end);
