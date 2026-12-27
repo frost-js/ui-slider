@@ -115,7 +115,6 @@ export default class Slider extends BaseComponent {
     #min;
     #observer = null;
     #rangeSeparator;
-    #resetTimers = new Set();
     #slider = null;
     #sliderSize;
     #step;
@@ -243,11 +242,6 @@ export default class Slider extends BaseComponent {
 
         this.#observer?.disconnect();
 
-        for (const timer of this.#resetTimers) {
-            window.clearTimeout(timer);
-        }
-
-        this.#resetTimers.clear();
         this.#drag = null;
         this.#tooltipTriggers.clear();
 
@@ -375,15 +369,7 @@ export default class Slider extends BaseComponent {
 
         if (this.#form) {
             this.listen(this.#form, 'reset.ui.slider', (event) => {
-                const timer = window.setTimeout(() => {
-                    this.#resetTimers.delete(timer);
-
-                    if (this.node && !event.defaultPrevented) {
-                        this.#synchronizeHandler();
-                    }
-                }, 0);
-
-                this.#resetTimers.add(timer);
+                this.afterFormReset(event, () => this.#synchronizeHandler());
             });
         }
 

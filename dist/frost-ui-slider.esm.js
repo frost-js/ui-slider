@@ -173,7 +173,6 @@ var Slider = class extends BaseComponent {
 	#min;
 	#observer = null;
 	#rangeSeparator;
-	#resetTimers = /* @__PURE__ */ new Set();
 	#slider = null;
 	#sliderSize;
 	#step;
@@ -261,8 +260,6 @@ var Slider = class extends BaseComponent {
 	dispose() {
 		if (!this.node) return;
 		this.#observer?.disconnect();
-		for (const timer of this.#resetTimers) window.clearTimeout(timer);
-		this.#resetTimers.clear();
 		this.#drag = null;
 		this.#tooltipTriggers.clear();
 		this.#tooltip?.dispose();
@@ -357,11 +354,7 @@ var Slider = class extends BaseComponent {
 		});
 		this.#form = $.getProperty(this.node, "form");
 		if (this.#form) this.listen(this.#form, "reset.ui.slider", (event) => {
-			const timer = window.setTimeout(() => {
-				this.#resetTimers.delete(timer);
-				if (this.node && !event.defaultPrevented) this.#synchronizeHandler();
-			}, 0);
-			this.#resetTimers.add(timer);
+			this.afterFormReset(event, () => this.#synchronizeHandler());
 		});
 		const downHandler = (event) => {
 			if (!this.node || this.#drag || event.type === "mousedown" && event.button !== 0 || $.is(this.node, ":disabled") || $.getProperty(this.node, "readOnly")) return false;

@@ -204,7 +204,6 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		#min;
 		#observer = null;
 		#rangeSeparator;
-		#resetTimers = /* @__PURE__ */ new Set();
 		#slider = null;
 		#sliderSize;
 		#step;
@@ -292,8 +291,6 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		dispose() {
 			if (!this.node) return;
 			this.#observer?.disconnect();
-			for (const timer of this.#resetTimers) window.clearTimeout(timer);
-			this.#resetTimers.clear();
 			this.#drag = null;
 			this.#tooltipTriggers.clear();
 			this.#tooltip?.dispose();
@@ -388,11 +385,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			});
 			this.#form = _fr0st_query.default.getProperty(this.node, "form");
 			if (this.#form) this.listen(this.#form, "reset.ui.slider", (event) => {
-				const timer = window.setTimeout(() => {
-					this.#resetTimers.delete(timer);
-					if (this.node && !event.defaultPrevented) this.#synchronizeHandler();
-				}, 0);
-				this.#resetTimers.add(timer);
+				this.afterFormReset(event, () => this.#synchronizeHandler());
 			});
 			const downHandler = (event) => {
 				if (!this.node || this.#drag || event.type === "mousedown" && event.button !== 0 || _fr0st_query.default.is(this.node, ":disabled") || _fr0st_query.default.getProperty(this.node, "readOnly")) return false;
