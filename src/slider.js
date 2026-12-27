@@ -125,7 +125,6 @@ export default class Slider extends BaseComponent {
     #tickSize;
     #tickSnapBounds;
     #tooltip = null;
-    #tooltipId;
     #tooltipTriggers = new Set();
     #values = [];
     #verticalHeight;
@@ -254,7 +253,6 @@ export default class Slider extends BaseComponent {
 
         this.#tooltip?.dispose();
         this.#tooltip = null;
-        this.#tooltipId = null;
 
         $.remove(this.#container);
 
@@ -801,26 +799,7 @@ export default class Slider extends BaseComponent {
         if ($.is(this.node, ':disabled')) {
             this.#tooltip.hide();
         } else if (this.options.tooltip === 'always' || this.#tooltipTriggers.size) {
-            const current = this.options.range ? null : $.getAttribute(this.#handles[0], 'aria-describedby');
-
             this.#tooltip.show();
-
-            if (!this.options.range) {
-                const tooltipId = $.getAttribute(this.#handles[0], 'aria-describedby');
-
-                // Native state updates replace this attribute, so retain Tooltip's own ID.
-                if (tooltipId !== current) {
-                    this.#tooltipId = tooltipId;
-                }
-
-                const description = $.getAttribute(this.node, 'aria-describedby') || '';
-
-                if (description || this.#tooltipId) {
-                    const ids = [...new Set(`${description} ${this.#tooltipId || ''}`.trim().split(/\s+/))];
-
-                    $.setAttribute(this.#handles[0], 'aria-describedby', ids.join(' '));
-                }
-            }
         } else {
             this.#tooltip.hide();
         }
@@ -945,18 +924,6 @@ export default class Slider extends BaseComponent {
                 placement: this.options.tooltipPlacement || (vertical ? 'right' : 'top'),
                 spacing: this.options.range ? (this.#handleSize - this.#sliderSize) / 2 : 0,
             });
-
-            if (!this.options.range) {
-                $.addEvent(this.#handles[0], 'hidden.ui.tooltip', (event) => {
-                    this.#tooltipId = null;
-
-                    const description = $.getAttribute(this.node, 'aria-describedby');
-
-                    if (description !== null) {
-                        $.setAttribute(event.currentTarget, 'aria-describedby', description);
-                    }
-                });
-            }
         }
 
         $.addClass(this.node, this.constructor.classes.hide);

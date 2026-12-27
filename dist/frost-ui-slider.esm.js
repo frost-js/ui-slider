@@ -183,7 +183,6 @@ var Slider = class extends BaseComponent {
 	#tickSize;
 	#tickSnapBounds;
 	#tooltip = null;
-	#tooltipId;
 	#tooltipTriggers = /* @__PURE__ */ new Set();
 	#values = [];
 	#verticalHeight;
@@ -268,7 +267,6 @@ var Slider = class extends BaseComponent {
 		this.#tooltipTriggers.clear();
 		this.#tooltip?.dispose();
 		this.#tooltip = null;
-		this.#tooltipId = null;
 		$.remove(this.#container);
 		if (this.#hidden) $.addClass(this.node, this.constructor.classes.hide);
 		else $.removeClass(this.node, this.constructor.classes.hide);
@@ -614,19 +612,8 @@ var Slider = class extends BaseComponent {
 	#refreshTooltip() {
 		if (!this.node || !this.#tooltip || !this.#values.length) return;
 		if ($.is(this.node, ":disabled")) this.#tooltip.hide();
-		else if (this.options.tooltip === "always" || this.#tooltipTriggers.size) {
-			const current = this.options.range ? null : $.getAttribute(this.#handles[0], "aria-describedby");
-			this.#tooltip.show();
-			if (!this.options.range) {
-				const tooltipId = $.getAttribute(this.#handles[0], "aria-describedby");
-				if (tooltipId !== current) this.#tooltipId = tooltipId;
-				const description = $.getAttribute(this.node, "aria-describedby") || "";
-				if (description || this.#tooltipId) {
-					const ids = [...new Set(`${description} ${this.#tooltipId || ""}`.trim().split(/\s+/))];
-					$.setAttribute(this.#handles[0], "aria-describedby", ids.join(" "));
-				}
-			}
-		} else this.#tooltip.hide();
+		else if (this.options.tooltip === "always" || this.#tooltipTriggers.size) this.#tooltip.show();
+		else this.#tooltip.hide();
 	}
 	/**
 	* Renders the UI utility-based track, intervals, ticks, and handles.
@@ -712,19 +699,12 @@ var Slider = class extends BaseComponent {
 			$.append(this.#container, handle);
 			this.#handles.push(handle);
 		}
-		if (this.options.tooltip) {
-			this.#tooltip = Tooltip.init(this.options.range ? this.#barSelection : this.#handles[0], {
-				appendTo: $.findOne("body"),
-				trigger: "",
-				placement: this.options.tooltipPlacement || (vertical ? "right" : "top"),
-				spacing: this.options.range ? (this.#handleSize - this.#sliderSize) / 2 : 0
-			});
-			if (!this.options.range) $.addEvent(this.#handles[0], "hidden.ui.tooltip", (event) => {
-				this.#tooltipId = null;
-				const description = $.getAttribute(this.node, "aria-describedby");
-				if (description !== null) $.setAttribute(event.currentTarget, "aria-describedby", description);
-			});
-		}
+		if (this.options.tooltip) this.#tooltip = Tooltip.init(this.options.range ? this.#barSelection : this.#handles[0], {
+			appendTo: $.findOne("body"),
+			trigger: "",
+			placement: this.options.tooltipPlacement || (vertical ? "right" : "top"),
+			spacing: this.options.range ? (this.#handleSize - this.#sliderSize) / 2 : 0
+		});
 		$.addClass(this.node, this.constructor.classes.hide);
 		$.setAttribute(this.node, {
 			"tabindex": "-1",
