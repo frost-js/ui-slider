@@ -375,8 +375,8 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			const downHandler = (event) => {
 				if (!this.node || this.#drag || event.type === "mousedown" && event.button !== 0 || _fr0st_query.default.is(this.node, ":disabled") || _fr0st_query.default.getProperty(this.node, "readOnly")) return false;
 				const selector = "[role=\"slider\"], [data-ui-value]";
-				const target = (_fr0st_query.default.is(event.target, selector) ? event.target : _fr0st_query.default.closest(event.target, selector)[0]) || (event.target === this.#slider || _fr0st_query.default.hasDescendent(this.#slider, event.target) ? this.#slider : null);
-				if (!target || !_fr0st_query.default.hasDescendent(this.#container, target)) return false;
+				const target = (_fr0st_query.default.is(event.target, selector) ? event.target : _fr0st_query.default.closest(event.target, selector)[0]) || (event.target === this.#slider || _fr0st_query.default.hasDescendant(this.#slider, event.target) ? this.#slider : null);
+				if (!target || !_fr0st_query.default.hasDescendant(this.#container, target)) return false;
 				event.preventDefault();
 				const { x, y } = (0, _fr0st_ui.getPosition)(event);
 				if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
@@ -506,7 +506,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 				}
 			});
 			_fr0st_query.default.addEvent(this.#container, "focusout.ui.slider", (event) => {
-				if (!event.relatedTarget || !_fr0st_query.default.hasDescendent(this.#container, event.relatedTarget)) {
+				if (!event.relatedTarget || !_fr0st_query.default.hasDescendant(this.#container, event.relatedTarget)) {
 					this.#tooltipTriggers.delete("focus");
 					this.#refreshTooltip();
 				}

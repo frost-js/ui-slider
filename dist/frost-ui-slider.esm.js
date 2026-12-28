@@ -344,8 +344,8 @@ var Slider = class extends BaseComponent {
 		const downHandler = (event) => {
 			if (!this.node || this.#drag || event.type === "mousedown" && event.button !== 0 || $.is(this.node, ":disabled") || $.getProperty(this.node, "readOnly")) return false;
 			const selector = "[role=\"slider\"], [data-ui-value]";
-			const target = ($.is(event.target, selector) ? event.target : $.closest(event.target, selector)[0]) || (event.target === this.#slider || $.hasDescendent(this.#slider, event.target) ? this.#slider : null);
-			if (!target || !$.hasDescendent(this.#container, target)) return false;
+			const target = ($.is(event.target, selector) ? event.target : $.closest(event.target, selector)[0]) || (event.target === this.#slider || $.hasDescendant(this.#slider, event.target) ? this.#slider : null);
+			if (!target || !$.hasDescendant(this.#container, target)) return false;
 			event.preventDefault();
 			const { x, y } = getPosition(event);
 			if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
@@ -475,7 +475,7 @@ var Slider = class extends BaseComponent {
 			}
 		});
 		$.addEvent(this.#container, "focusout.ui.slider", (event) => {
-			if (!event.relatedTarget || !$.hasDescendent(this.#container, event.relatedTarget)) {
+			if (!event.relatedTarget || !$.hasDescendant(this.#container, event.relatedTarget)) {
 				this.#tooltipTriggers.delete("focus");
 				this.#refreshTooltip();
 			}

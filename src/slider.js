@@ -355,9 +355,9 @@ export default class Slider extends BaseComponent {
 
             const selector = '[role="slider"], [data-ui-value]';
             const target = ($.is(event.target, selector) ? event.target : $.closest(event.target, selector)[0]) ||
-                (event.target === this.#slider || $.hasDescendent(this.#slider, event.target) ? this.#slider : null);
+                (event.target === this.#slider || $.hasDescendant(this.#slider, event.target) ? this.#slider : null);
 
-            if (!target || !$.hasDescendent(this.#container, target)) {
+            if (!target || !$.hasDescendant(this.#container, target)) {
                 return false;
             }
 
@@ -573,7 +573,7 @@ export default class Slider extends BaseComponent {
         });
 
         $.addEvent(this.#container, 'focusout.ui.slider', (event) => {
-            if (!event.relatedTarget || !$.hasDescendent(this.#container, event.relatedTarget)) {
+            if (!event.relatedTarget || !$.hasDescendant(this.#container, event.relatedTarget)) {
                 this.#tooltipTriggers.delete('focus');
                 this.#refreshTooltip();
             }
