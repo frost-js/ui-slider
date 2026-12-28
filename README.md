@@ -214,6 +214,7 @@ Data attributes configure options; they do not initialize Slider by themselves. 
 
 | Method | Returns | Description |
 | --- | --- | --- |
+| `Slider.getInstance(node)` | `Slider \| null` | Look up the existing instance without creating one. |
 | `Slider.init(node, options?)` | `Slider` | Return the existing instance for an element or create one. |
 | `disable()` | `void` | Disable the input and handles, hide tooltips, and cancel an active gesture. |
 | `dispose()` | `void` | Remove generated markup, tooltips, listeners, observers, and registration. |
@@ -265,7 +266,7 @@ $.addEvent('#price', 'sliding.ui.slider', (event) => {
 
 Pointer movement updates `getValue()`, handles, and tooltips while the original input retains its committed value. Release uses the final pointer coordinates, emits change if needed, then emits `slid`. A click can emit `slide`, `change`, and `slid` without a `sliding` event. Keyboard and programmatic changes emit only `change`, and assigning the same normalized value emits nothing.
 
-Touch cancellation, window blur, and disabling restore the last committed values without emitting change or `slid`. If a setter commits during a gesture, cancellation preserves that newer commit. Disposal from event listeners is supported. Mouse and touch gestures use fQuery’s `mouseDragFactory`; `touchcancel` ends a gesture even when another finger remains. The shared factory removes its temporary window listeners on mouse/touch completion or touch cancellation; blur, disabling, and disposal immediately stop slider updates.
+Touch cancellation, window blur, and disabling restore the last committed values without emitting change or `slid`. If a setter commits during a gesture, cancellation preserves that newer commit. Disposal from event listeners is supported. A `touchcancel` event ends the gesture even if another finger remains on the screen. Moving the pointer after cancellation or disposal has no effect.
 
 Native input/change synchronization and form resets do not emit an additional component change event. Register listeners before initialization if you need to observe initial normalization. Native listeners can receive the underlying event type, while fQuery also exposes its namespace.
 
@@ -285,7 +286,7 @@ $('#price').slider('enable');
 $('#price').slider('dispose');
 ```
 
-Pass an options object to initialize every matched element, or pass a public method name followed by its arguments. The first component or method result is returned.
+Pass options to initialize each matched element or a method name followed by its arguments. The call returns the first instance or method result and does not support chaining. Calling `dispose` skips elements without an instance. Other methods initialize missing instances automatically.
 
 ## Accessibility
 
@@ -333,23 +334,9 @@ Direction is inherited from the document or an ancestor. An input's own `dir` is
 
 ## Development
 
-Install dependencies with `npm ci`, then install Playwright browsers with `npx playwright install --with-deps`.
+From a source checkout, run `npm ci` and `npm run build`, then open [the demo](./demo/index.html) in your browser. The demo loads its dependencies from jsDelivr.
 
-```bash
-npm test
-npm run lint
-npm run build
-```
-
-`npm test` rebuilds the bundles, then runs the Playwright suite in Chromium, Firefox, and WebKit. `npm run test:browser` runs the suite against the existing bundles, so rebuild after changing source files.
-
-After building, `npm run test:coverage` runs Chromium tests and writes coverage reports to `coverage/`.
-
-The test server uses port `3014` by default. Set `PORT` to use a different port.
-
-`npm run test:headed` and `npm run test:ui` also use the existing bundles and open headed browsers or the Playwright UI.
-
-After building, open [`demo/index.html`](./demo/index.html) in your browser. The demo uses the local build and loads its dependencies from jsDelivr.
+See [Contributing](./CONTRIBUTING.md) for linting and test instructions.
 
 ## License
 
